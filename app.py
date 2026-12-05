@@ -3,6 +3,7 @@ import math
 import streamlit as st
 import pandas as pd
 import plotly.graph_objects as go
+import streamlit.components.v1 as components
 
 # ==========================================
 # 1. PAGE CONFIGURATION
@@ -13,6 +14,7 @@ st.set_page_config(
     page_icon="💧",
     layout="wide"
 )
+
 
 # ==========================================
 # 2. CUSTOM CSS
@@ -187,6 +189,36 @@ div[data-testid="stNumberInput"] input {
     margin: 12px 0 18px 0;
 }
 
+.guide-card {
+    background: white;
+    border: 1px solid #E4EAF0;
+    border-radius: 13px;
+    padding: 19px;
+    min-height: 145px;
+    margin-bottom: 12px;
+}
+
+.guide-number {
+    color: #247B7B;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 1px;
+}
+
+.guide-title {
+    color: #193B55;
+    font-size: 15px;
+    font-weight: 800;
+    margin-top: 9px;
+    margin-bottom: 7px;
+}
+
+.guide-description {
+    color: #718396;
+    font-size: 12px;
+    line-height: 1.7;
+}
+
 .footer {
     text-align: center;
     color: #8797A6;
@@ -243,11 +275,68 @@ st.html("""
 
 
 # ==========================================
-# 4. INPUT PARAMETERS
+# 4. USER GUIDE
 # ==========================================
 
 st.markdown(
-    '<div class="section-heading">01. Input Parameter</div>',
+    '<div class="section-heading">01. Panduan Penggunaan Aplikasi</div>',
+    unsafe_allow_html=True
+)
+
+st.markdown(
+    '<div class="section-caption">Panduan singkat untuk membantu pengguna mengoperasikan aplikasi.</div>',
+    unsafe_allow_html=True
+)
+
+panduan = [
+    (
+        "01", "Akses Aplikasi",
+        "Buka tautan web aplikasi Pavlovsky melalui browser pada perangkat Anda."
+    ),
+    (
+        "02", "Masukkan Parameter",
+        "Isi data geometri bendungan dan karakteristik tanah pada kolom input."
+    ),
+    (
+        "03", "Atur Perhitungan",
+        "Tentukan nilai awal h1, toleransi kesalahan, interval kenaikan, dan iterasi maksimum."
+    ),
+    (
+        "04", "Jalankan Aplikasi",
+        "Tekan tombol Mulai Perhitungan untuk memproses data yang telah dimasukkan."
+    ),
+    (
+        "05", "Amati Hasil",
+        "Periksa tabel iterasi, hasil perhitungan, dan grafik yang ditampilkan."
+    ),
+    (
+        "06", "Unduh Data",
+        "Tekan tombol Download Data Iterasi untuk menyimpan hasil dalam format CSV."
+    )
+]
+
+for i in range(0, len(panduan), 2):
+    col1, col2 = st.columns(2)
+
+    for col, item in zip([col1, col2], panduan[i:i+2]):
+        with col:
+            st.html(f"""
+            <div class="guide-card">
+                <div class="guide-number">STEP {item[0]}</div>
+                <div class="guide-title">{item[1]}</div>
+                <div class="guide-description">{item[2]}</div>
+            </div>
+            """)
+
+st.divider()
+
+
+# ==========================================
+# 5. INPUT PARAMETERS
+# ==========================================
+
+st.markdown(
+    '<div class="section-heading">02. Input Parameter</div>',
     unsafe_allow_html=True
 )
 
@@ -368,7 +457,7 @@ with st.form("calculation_form"):
 
 
 # ==========================================
-# 5. CALCULATION PROCESS
+# 6. CALCULATION PROCESS
 # ==========================================
 
 if calculate:
@@ -455,20 +544,18 @@ if calculate:
                 solusi = True
                 break
 
-            # Kenaikan h1 sesuai pilihan pengguna
             h1 = round(h1 + kenaikan, 10)
-
             iterasi += 1
 
 
         # ==================================
-        # 6. ITERATION HISTORY
+        # 7. ITERATION HISTORY
         # ==================================
 
         st.divider()
 
         st.markdown(
-            '<div class="section-heading">02. Riwayat Iterasi</div>',
+            '<div class="section-heading">03. Riwayat Iterasi</div>',
             unsafe_allow_html=True
         )
 
@@ -505,13 +592,13 @@ if calculate:
 
 
         # ==================================
-        # 7. RESULT SUMMARY
+        # 8. RESULT SUMMARY
         # ==================================
 
         st.divider()
 
         st.markdown(
-            '<div class="section-heading">03. Hasil Perhitungan</div>',
+            '<div class="section-heading">04. Hasil Perhitungan</div>',
             unsafe_allow_html=True
         )
 
@@ -582,7 +669,7 @@ if calculate:
             """)
 
             # ==================================
-            # 8. CONVERGENCE GRAPH
+            # 9. CONVERGENCE GRAPH
             # ==================================
 
             st.markdown("### 📈 Grafik Konvergensi")
@@ -635,7 +722,7 @@ if calculate:
             )
 
             # ==================================
-            # 9. DOWNLOAD DATA
+            # 10. DOWNLOAD DATA
             # ==================================
 
             st.markdown("### 📥 Unduh Hasil")
@@ -668,8 +755,200 @@ if calculate:
                 )
 
 
+        # ==========================================
+        # 11. DAM ILLUSTRATION
+        # Only appears after Calculate is pressed
+        # ==========================================
+
+        st.divider()
+
+        st.markdown(
+            '<div class="section-heading">06. Ilustrasi Bendungan Tanah</div>',
+            unsafe_allow_html=True
+        )
+
+        st.markdown(
+            '<div class="section-caption">Visualisasi konseptual aliran air dan rembesan dari sisi hulu menuju hilir.</div>',
+            unsafe_allow_html=True
+        )
+
+        dam_svg = """
+        <!DOCTYPE html>
+        <html>
+        <head>
+        <style>
+        body {
+            margin: 0;
+            padding: 10px;
+            background: #ffffff;
+            font-family: Arial, sans-serif;
+        }
+        .container {
+            background: #ffffff;
+            border: 1px solid #E4EAF0;
+            border-radius: 16px;
+            padding: 10px;
+        }
+        svg {
+            display: block;
+            width: 100%;
+            height: auto;
+        }
+        </style>
+        </head>
+        <body>
+        <div class="container">
+
+        <svg viewBox="0 0 900 420"
+             xmlns="http://www.w3.org/2000/svg">
+
+        <defs>
+            <linearGradient id="soil" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#E2C79D"/>
+                <stop offset="100%" stop-color="#A77B4C"/>
+            </linearGradient>
+
+            <linearGradient id="water" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#A5E5EC"/>
+                <stop offset="100%" stop-color="#258AA5"/>
+            </linearGradient>
+
+            <clipPath id="damShape">
+                <polygon points="300,330 430,105 570,105 700,330"/>
+            </clipPath>
+        </defs>
+
+        <!-- Ground -->
+        <rect x="0" y="330" width="900" height="55" fill="#DCE3E5"/>
+        <path d="M0 330 H900" stroke="#AAB8BD" stroke-width="3"/>
+
+        <!-- Reservoir -->
+        <path d="M20 185 H383.8 L300 330 H20 Z"
+              fill="url(#water)"/>
+
+        <!-- Animated water surface -->
+        <path d="M20 185 Q65 178 110 185 T200 185 T290 185 T380 185"
+              fill="none"
+              stroke="#E8FBFF"
+              stroke-width="4">
+            <animate attributeName="d"
+                values="
+                M20 185 Q65 178 110 185 T200 185 T290 185 T380 185;
+                M20 185 Q65 192 110 185 T200 185 T290 185 T380 185;
+                M20 185 Q65 178 110 185 T200 185 T290 185 T380 185
+                "
+                dur="3s"
+                repeatCount="indefinite"/>
+        </path>
+
+        <!-- Dam body -->
+        <polygon points="300,330 430,105 570,105 700,330"
+                 fill="url(#soil)"
+                 stroke="#8F6943"
+                 stroke-width="4"/>
+
+        <!-- Soil layers -->
+        <g clip-path="url(#damShape)"
+           fill="none"
+           stroke="#946F49"
+           stroke-width="2"
+           opacity="0.45">
+            <path d="M270 175 Q450 155 730 180"/>
+            <path d="M260 220 Q450 200 740 225"/>
+            <path d="M250 265 Q450 245 750 270"/>
+            <path d="M240 305 Q450 285 760 310"/>
+        </g>
+
+        <!-- Seepage path -->
+        <path d="M320 220
+                 Q390 205 455 235
+                 Q530 265 600 295
+                 Q650 315 700 330"
+              fill="none"
+              stroke="#087F9B"
+              stroke-width="5"
+              stroke-dasharray="10 8"
+              stroke-linecap="round"/>
+
+        <!-- Animated seepage particles -->
+        <g fill="#087F9B">
+
+            <circle r="6">
+                <animateMotion
+                    path="M320 220 Q390 205 455 235 Q530 265 600 295 Q650 315 700 330"
+                    dur="4s"
+                    repeatCount="indefinite"/>
+            </circle>
+
+            <circle r="5">
+                <animateMotion
+                    path="M320 220 Q390 205 455 235 Q530 265 600 295 Q650 315 700 330"
+                    dur="4s"
+                    begin="1.3s"
+                    repeatCount="indefinite"/>
+            </circle>
+
+            <circle r="5">
+                <animateMotion
+                    path="M320 220 Q390 205 455 235 Q530 265 600 295 Q650 315 700 330"
+                    dur="4s"
+                    begin="2.6s"
+                    repeatCount="indefinite"/>
+            </circle>
+
+        </g>
+
+        <!-- Labels -->
+        <g font-family="Arial, sans-serif" fill="#28475B">
+
+            <text x="70" y="145" font-size="19" font-weight="bold">
+                HULU
+            </text>
+
+            <text x="70" y="162" font-size="13">
+                Air waduk
+            </text>
+
+            <text x="500" y="80"
+                  text-anchor="middle"
+                  font-size="16"
+                  font-weight="bold">
+                BENDUNGAN TANAH
+            </text>
+
+            <text x="730" y="290" font-size="19" font-weight="bold">
+                HILIR
+            </text>
+
+            <text x="730" y="310" font-size="13">
+                Kaki bendungan
+            </text>
+
+            <text x="470" y="285"
+                  text-anchor="middle"
+                  fill="#087F9B"
+                  font-size="13"
+                  font-weight="bold">
+                Arah rembesan
+            </text>
+
+        </g>
+
+        </svg>
+        </div>
+        </body>
+        </html>
+        """
+
+        components.html(
+            dam_svg,
+            height=440,
+            scrolling=False
+        )
+
+
 # ==========================================
-# 10. ABOUT THE APPLICATION
+# 12. ABOUT THE APPLICATION
 # ==========================================
 
 st.divider()
@@ -708,7 +987,7 @@ with st.expander("ℹ️ Tentang Aplikasi dan Metode Pavlovsky"):
 
 
 # ==========================================
-# 11. FOOTER
+# 13. FOOTER
 # ==========================================
 
 st.html("""
